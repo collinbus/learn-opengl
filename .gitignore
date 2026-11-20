@@ -1,0 +1,15 @@
+# CMake / build outputs
+build/
+cmake-build-*/
+out/
+.cache/
+
+# IDE / editor
+.idea/
+.vscode/
+*.xcodeproj/
+*.xcworkspace/
+compile_commands.json
+
+# macOS
+.DS_Store
