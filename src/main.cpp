@@ -23,7 +23,7 @@ void processInput(GLFWwindow* window) {
   }
 }
 
-}  // namespace
+}
 
 int main() {
   // 1) Initialize GLFW and request an OpenGL 3.3 Core context.
@@ -42,7 +42,7 @@ int main() {
 
   // 2) Create the window (and its OpenGL context).
   GLFWwindow* window = glfwCreateWindow(
-      kWidth, kHeight, "LearnOpenGL — Hello Window", nullptr, nullptr);
+      kWidth, kHeight, "LearnOpenGL — Hello Triangle", nullptr, nullptr);
   if (window == nullptr) {
     std::cerr << "Failed to create GLFW window\n";
     glfwTerminate();
@@ -56,6 +56,35 @@ int main() {
     std::cerr << "Failed to initialize GLAD\n";
     glfwTerminate();
     return -1;
+  }
+
+  float vertices[] = {
+    -0.5f, -0.5f, 0.0f,
+     0.5f, -0.5f, 0.0f,
+     0.0f,  0.5f, 0.0f
+  };
+  const char *vertexShaderSource = "#version 330 core\n"
+    "layout (location = 0) in vec3 aPos;\n"
+    "void main()\n"
+    "{\n"
+    "   gl_Position = vec4(aPos.x, aPos.y, aPos.z, 1.0);\n"
+    "}\0";
+  
+  unsigned int vertexShader;
+  vertexShader = glCreateShader(GL_VERTEX_SHADER);
+  glShaderSource(vertexShader, 1, &vertexShaderSource, NULL);
+  glCompileShader(vertexShader);
+  int  success;
+  glGetShaderiv(vertexShader, GL_COMPILE_STATUS, &success);
+  if(success)
+  {
+    std::cout << "Shaders compiled succesfully" << std::endl;
+  }
+  else
+  {
+    char infoLog[512];
+    glGetShaderInfoLog(vertexShader, 512, NULL, infoLog);
+    std::cout << "ERROR::SHADER::VERTEX::COMPILATION_FAILED\n" << infoLog << std::endl;
   }
 
   // 4) Render loop: poll input, clear, swap, repeat until the window should close.
