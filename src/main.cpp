@@ -68,7 +68,7 @@ int main() {
     "void main()\n"
     "{\n"
     "   gl_Position = vec4(aPos.x, aPos.y, aPos.z, 1.0);\n"
-    "}\0";
+    "}";
   
   unsigned int vertexShader;
   vertexShader = glCreateShader(GL_VERTEX_SHADER);
@@ -92,7 +92,7 @@ int main() {
   "void main()\n"
   "{\n"
   "  FragColor = vec4(1.0f, 0.5f, 0.2f, 1.0f);\n"
-  "}\0";
+  "}";
 
   unsigned int fragmentShader;
   fragmentShader = glCreateShader(GL_FRAGMENT_SHADER);
@@ -106,7 +106,7 @@ int main() {
   }
   else
   {
-    glGetShaderInfoLog(vertexShader, 512, NULL, infoLog);
+    glGetShaderInfoLog(fragmentShader, 512, NULL, infoLog);
     std::cout << "ERROR::SHADER::FRAGMENT::COMPILATION_FAILED\n" << infoLog << std::endl;
   }
 
@@ -151,6 +151,9 @@ int main() {
     glfwPollEvents();
   }
 
+  glDeleteBuffers(1, &VBO);
+  glDeleteVertexArrays(3, &VAO);
+  glDeleteProgram(shaderProgram);
   glfwTerminate();
   return 0;
 }
