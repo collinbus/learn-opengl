@@ -114,10 +114,16 @@ int main() {
   }
 
   float vertices[] = {
-      -0.5f, -0.5f, 0.0f,
-       0.5f, -0.5f, 0.0f,
-       0.0f,  0.5f, 0.0f,
+      -0.5f, -0.5f, 0.0f, // bottom left
+       0.5f, -0.5f, 0.0f, // bottom right
+      -0.5f,  0.5f, 0.0f, // top left
+       0.5f,  0.5f, 0.0f, // top right
   };
+  unsigned int indices[] = {
+    0, 1, 2,
+    2, 3, 1
+  };
+  unsigned int indicesCount = sizeof(indices) / sizeof(unsigned int);
 
   const char* vertexShaderSource =
       "#version 330 core\n"
@@ -145,17 +151,21 @@ int main() {
 
   unsigned int VAO = 0;
   unsigned int VBO = 0;
+  unsigned int EBO = 0;
   glGenVertexArrays(1, &VAO);
   glGenBuffers(1, &VBO);
+  glGenBuffers(1, &EBO);
 
   glBindVertexArray(VAO);
   glBindBuffer(GL_ARRAY_BUFFER, VBO);
   glBufferData(GL_ARRAY_BUFFER, sizeof(vertices), vertices, GL_STATIC_DRAW);
+
+  glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, EBO);
+  glBufferData(GL_ELEMENT_ARRAY_BUFFER, sizeof(indices), indices, GL_STATIC_DRAW);
+
   glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 3 * sizeof(float),
                         reinterpret_cast<void*>(0));
   glEnableVertexAttribArray(0);
-
-  glUseProgram(shaderProgram);
 
   // 4) Render loop: poll input, clear, draw, swap, repeat.
   while (!glfwWindowShouldClose(window)) {
@@ -163,7 +173,10 @@ int main() {
 
     glClearColor(0.2f, 0.3f, 0.3f, 1.0f);
     glClear(GL_COLOR_BUFFER_BIT);
-    glDrawArrays(GL_TRIANGLES, 0, 3);
+    glUseProgram(shaderProgram);
+    glBindVertexArray(VAO);
+    glDrawElements(GL_TRIANGLES, indicesCount, GL_UNSIGNED_INT, 0);
+    glBindVertexArray(0);
 
     glfwSwapBuffers(window);
     glfwPollEvents();
