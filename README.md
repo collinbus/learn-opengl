@@ -21,10 +21,15 @@ Build and run:
 cd ~/Projects/learn-opengl      # or wherever you cloned this
 cmake -B build
 cmake --build build
-./build/hello_window
+./build/learn_opengl            # rectangle, the latest lesson
+./build/learn_opengl window     # clear color only
+./build/learn_opengl triangle   # one triangle
+./build/learn_opengl rectangle
 ```
 
-Press **Esc** (or close the window) to quit. You should see an 800×600 window filled with a teal-ish clear color (`0.2, 0.3, 0.3`).
+Press **Esc** (or close the window) to quit. `window` is an 800×600 window filled with a teal-ish clear color (`0.2, 0.3, 0.3`). `triangle` and `rectangle` draw the orange shape from the Hello Triangle chapter on top of that clear.
+
+Each lesson lives in `src/lessons/`. Window creation, GLAD, and the render loop are in `src/app.cpp`, so a new lesson only implements `setup`, `draw`, and `shutdown`. To add one: create `src/lessons/<name>.cpp`, declare the `Lesson` in `src/lessons.h`, list it in `src/main.cpp`, and add the file to `CMakeLists.txt`.
 
 ---
 
@@ -290,21 +295,24 @@ cmake -B build -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
 
 ```text
 learn-opengl/
-  CMakeLists.txt          # wires GLFW + GLAD + hello_window
-  README.md               # this file
-  src/main.cpp            # Hello Window
-  external/glad/          # generated OpenGL 3.3 Core loader
-    include/glad/glad.h
-    include/KHR/khrplatform.h
-    src/glad.c
+  CMakeLists.txt
+  README.md
+  src/main.cpp                     # picks a lesson by name
+  src/app.cpp                      # GLFW window, GLAD, render loop
+  src/lesson.h                     # Lesson function pointers
+  src/shader.h / src/shader.cpp    # compile + link helper
+  src/lessons/hello_window.cpp
+  src/lessons/hello_triangle.cpp
+  src/lessons/rectangle.cpp
+  external/glad/                   # generated OpenGL 3.3 Core loader
 ```
 
 ## Roadmap
 
-Following learnopengl.com Getting Started next:
+Following learnopengl.com Getting Started:
 
-1. Hello Window ← **you are here**
-2. Hello Triangle
+1. Hello Window (`window`)
+2. Hello Triangle (`triangle`, `rectangle`) ← **you are here**
 3. Shaders
 4. Textures
 5. Transformations / Coordinate Systems / Camera

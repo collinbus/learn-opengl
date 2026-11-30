@@ -17,12 +17,20 @@ endif()
 
 find_package(glfw3 3.3 REQUIRED)
 
-add_executable(hello_window src/main.cpp)
-target_link_libraries(hello_window PRIVATE glad glfw)
+add_executable(learn_opengl
+  src/main.cpp
+  src/app.cpp
+  src/shader.cpp
+  src/lessons/hello_window.cpp
+  src/lessons/hello_triangle.cpp
+  src/lessons/rectangle.cpp
+)
+target_include_directories(learn_opengl PRIVATE src)
+target_link_libraries(learn_opengl PRIVATE glad glfw)
 
 # macOS needs the OpenGL and Cocoa-related frameworks that GLFW depends on.
 # Linking the glfw CMake target usually pulls these in; we also link OpenGL
 # explicitly so gl* symbols resolve cleanly when using GLAD.
 if(APPLE)
-  target_link_libraries(hello_window PRIVATE "-framework OpenGL")
+  target_link_libraries(learn_opengl PRIVATE "-framework OpenGL")
 endif()
