@@ -1,6 +1,5 @@
-// Hello Window — minimal learnopengl.com-style starter.
-// Creates a GLFW window, loads OpenGL via GLAD, clears to a solid color,
-// and quits when you press Escape.
+// Hello Triangle — learnopengl.com-style starter.
+// GLFW window + GLAD, then a single orange triangle via a small shader helper.
 
 #include <glad/glad.h>
 #include <GLFW/glfw3.h>
@@ -23,7 +22,63 @@ void processInput(GLFWwindow* window) {
   }
 }
 
+// Compile one shader stage (vertex or fragment). Returns 0 on failure.
+unsigned int compileShader(GLenum type, const char* source) {
+  unsigned int shader = glCreateShader(type);
+  glShaderSource(shader, 1, &source, nullptr);
+  glCompileShader(shader);
+
+  int success = 0;
+  glGetShaderiv(shader, GL_COMPILE_STATUS, &success);
+  if (!success) {
+    char infoLog[512];
+    glGetShaderInfoLog(shader, 512, nullptr, infoLog);
+    const char* label =
+        (type == GL_VERTEX_SHADER) ? "VERTEX" : "FRAGMENT";
+    std::cerr << "ERROR::SHADER::" << label << "::COMPILATION_FAILED\n"
+              << infoLog << std::endl;
+    glDeleteShader(shader);
+    return 0;
+  }
+  return shader;
 }
+
+// Build a program from vertex + fragment source. Deletes the stage shaders
+// after a successful link (the program keeps the linked executable).
+unsigned int createShaderProgram(const char* vertexSource,
+                                 const char* fragmentSource) {
+  unsigned int vertexShader = compileShader(GL_VERTEX_SHADER, vertexSource);
+  unsigned int fragmentShader =
+      compileShader(GL_FRAGMENT_SHADER, fragmentSource);
+  if (vertexShader == 0 || fragmentShader == 0) {
+    glDeleteShader(vertexShader);
+    glDeleteShader(fragmentShader);
+    return 0;
+  }
+
+  unsigned int program = glCreateProgram();
+  glAttachShader(program, vertexShader);
+  glAttachShader(program, fragmentShader);
+  glLinkProgram(program);
+
+  int success = 0;
+  glGetProgramiv(program, GL_LINK_STATUS, &success);
+  if (!success) {
+    char infoLog[512];
+    glGetProgramInfoLog(program, 512, nullptr, infoLog);
+    std::cerr << "ERROR::SHADER::PROGRAM::LINKING_FAILED\n"
+              << infoLog << std::endl;
+    glDeleteProgram(program);
+    program = 0;
+  }
+
+  // Safe after link: program owns the executable; these are just stage objects.
+  glDeleteShader(vertexShader);
+  glDeleteShader(fragmentShader);
+  return program;
+}
+
+}  // namespace
 
 int main() {
   // 1) Initialize GLFW and request an OpenGL 3.3 Core context.
@@ -59,87 +114,50 @@ int main() {
   }
 
   float vertices[] = {
-    -0.5f, -0.5f, 0.0f,
-     0.5f, -0.5f, 0.0f,
-     0.0f,  0.5f, 0.0f
+      -0.5f, -0.5f, 0.0f,
+       0.5f, -0.5f, 0.0f,
+       0.0f,  0.5f, 0.0f,
   };
-  const char *vertexShaderSource = "#version 330 core\n"
-    "layout (location = 0) in vec3 aPos;\n"
-    "void main()\n"
-    "{\n"
-    "   gl_Position = vec4(aPos.x, aPos.y, aPos.z, 1.0);\n"
-    "}";
-  
-  unsigned int vertexShader;
-  vertexShader = glCreateShader(GL_VERTEX_SHADER);
-  glShaderSource(vertexShader, 1, &vertexShaderSource, NULL);
-  glCompileShader(vertexShader);
-  int  success;
-  char infoLog[512];
-  glGetShaderiv(vertexShader, GL_COMPILE_STATUS, &success);
-  if(success)
-  {
-    std::cout << "Shaders compiled succesfully" << std::endl;
-  }
-  else
-  {
-    glGetShaderInfoLog(vertexShader, 512, NULL, infoLog);
-    std::cout << "ERROR::SHADER::VERTEX::COMPILATION_FAILED\n" << infoLog << std::endl;
+
+  const char* vertexShaderSource =
+      "#version 330 core\n"
+      "layout (location = 0) in vec3 aPos;\n"
+      "void main()\n"
+      "{\n"
+      "   gl_Position = vec4(aPos.x, aPos.y, aPos.z, 1.0);\n"
+      "}";
+
+  const char* fragmentShaderSource =
+      "#version 330 core\n"
+      "out vec4 FragColor;\n"
+      "void main()\n"
+      "{\n"
+      "  FragColor = vec4(1.0f, 0.5f, 0.2f, 1.0f);\n"
+      "}";
+
+  unsigned int shaderProgram =
+      createShaderProgram(vertexShaderSource, fragmentShaderSource);
+  if (shaderProgram == 0) {
+    std::cerr << "Failed to create shader program\n";
+    glfwTerminate();
+    return -1;
   }
 
-  const char *fragmentShaderSource = "#version 330 core\n"
-  "out vec4 FragColor;\n"
-  "void main()\n"
-  "{\n"
-  "  FragColor = vec4(1.0f, 0.5f, 0.2f, 1.0f);\n"
-  "}";
-
-  unsigned int fragmentShader;
-  fragmentShader = glCreateShader(GL_FRAGMENT_SHADER);
-  glShaderSource(fragmentShader, 1, &fragmentShaderSource, NULL);
-  glCompileShader(fragmentShader);
-
-  glGetShaderiv(fragmentShader, GL_COMPILE_STATUS, &success);
-  if(success)
-  {
-    std::cout << "Fragment shaders compiled succesfully" << std::endl;
-  }
-  else
-  {
-    glGetShaderInfoLog(fragmentShader, 512, NULL, infoLog);
-    std::cout << "ERROR::SHADER::FRAGMENT::COMPILATION_FAILED\n" << infoLog << std::endl;
-  }
-
-  unsigned int shaderProgram = glCreateProgram();
-  glAttachShader(shaderProgram, vertexShader);
-  glAttachShader(shaderProgram, fragmentShader);
-  glLinkProgram(shaderProgram);
-  glGetProgramiv(shaderProgram, GL_LINK_STATUS, &success);
-  if(!success) 
-  {
-    glGetProgramInfoLog(shaderProgram, 512, NULL, infoLog);
-  }
-  else
-  {
-    std::cout << "Shader linked succesfully" << std::endl;
-  }
-  glDeleteShader(vertexShader);
-  glDeleteShader(fragmentShader);
-
-  unsigned int VAO;
+  unsigned int VAO = 0;
+  unsigned int VBO = 0;
   glGenVertexArrays(1, &VAO);
-  unsigned int VBO;
   glGenBuffers(1, &VBO);
 
   glBindVertexArray(VAO);
   glBindBuffer(GL_ARRAY_BUFFER, VBO);
   glBufferData(GL_ARRAY_BUFFER, sizeof(vertices), vertices, GL_STATIC_DRAW);
-  glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 3 * sizeof(float), (void*)0);
+  glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 3 * sizeof(float),
+                        reinterpret_cast<void*>(0));
   glEnableVertexAttribArray(0);
 
   glUseProgram(shaderProgram);
 
-  // 4) Render loop: poll input, clear, swap, repeat until the window should close.
+  // 4) Render loop: poll input, clear, draw, swap, repeat.
   while (!glfwWindowShouldClose(window)) {
     processInput(window);
 
@@ -152,7 +170,7 @@ int main() {
   }
 
   glDeleteBuffers(1, &VBO);
-  glDeleteVertexArrays(3, &VAO);
+  glDeleteVertexArrays(1, &VAO);
   glDeleteProgram(shaderProgram);
   glfwTerminate();
   return 0;
